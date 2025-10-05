@@ -6,11 +6,11 @@ import android.util.Log
 import android.widget.ImageView
 import android.widget.TextView
 import com.example.lab_week_05.api.CatApiService
+import com.example.lab_week_05.model.ImageData
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import retrofit2.Retrofit
-import com.example.lab_week_05.model.ImageData
 import retrofit2.converter.moshi.MoshiConverterFactory
 
 class MainActivity : AppCompatActivity() {
@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
 
     private val retrofit by lazy {
         Retrofit.Builder()
-            .baseUrl("https://api.thecatapi.com/v1/")
+            .baseUrl("https://api.thecatapi.com/v1/") // ← Hapus spasi ekstra di sini!
             .addConverterFactory(MoshiConverterFactory.create())
             .build()
     }
@@ -38,7 +38,6 @@ class MainActivity : AppCompatActivity() {
         findViewById(R.id.image_result)
     }
 
-    // PERBAIKAN 2: Pastikan file com.example.lab_week_05.ImageLoader.kt dan com.example.lab_week_05.GlideLoader.kt ada di package yang benar
     private val imageLoader: ImageLoader by lazy {
         GlideLoader(this)
     }
@@ -63,19 +62,22 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (response.isSuccessful) {
                     val image = response.body()
-                    val firstImage = image?.firstOrNull()?.imageUrl.orEmpty()
+                    val firstImage = image?.firstOrNull()
 
-                    if (firstImage.isNotBlank()) {
-                        imageLoader.loadImage(firstImage, imageResultView)
+                    // Load image
+                    if (!firstImage?.imageUrl.isNullOrBlank()) {
+                        imageLoader.loadImage(firstImage.imageUrl, imageResultView)
                     } else {
                         Log.d(MAIN_ACTIVITY, "Missing image URL")
                     }
 
-                    apiResponseView.text = getString(R.string.image_placeholder, firstImage)
+                    // 👇 Assignment: Tampilkan breed atau "Unknown"
+                    val breedName = firstImage?.breeds?.firstOrNull()?.name ?: "Unknown"
+                    apiResponseView.text = getString(R.string.breed_placeholder, breedName)
                 } else {
                     Log.e(
-                        MAIN_ACTIVITY, "Failed to get response\n" +
-                                response.errorBody()?.string().orEmpty()
+                        MAIN_ACTIVITY,
+                        "Failed to get response\n" + response.errorBody()?.string().orEmpty()
                     )
                 }
             }
